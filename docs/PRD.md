@@ -1,0 +1,124 @@
+# Product Requirements Document (PRD)
+
+**Project:** CareConnect (working title)
+**Status:** Draft v0.2
+**Last updated:** 2026-12-01
+**Owner:** Project author
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-28 | Initial draft (patient mobile app only) |
+| 0.2 | 2026-12-01 | Added staff admin panel (Laravel Blade); appointment flow is now request, then staff confirmation; FHIR R4 confirmed |
+
+## 1. Problem and vision
+
+Patients often have to juggle appointments, medications, and health records across several places, while clinic staff need one place to manage them. CareConnect has two sides:
+
+- **Patient mobile app (Flutter):** a patient sees their upcoming care, requests appointments, takes medications on time, and views their own health summary.
+- **Staff admin panel (Laravel Blade web app):** clinic staff register and manage patients, review and confirm appointment requests, manage medication and health records, and control what the mobile app shows.
+
+Because this is a portfolio and learning project, the second goal is to demonstrate sound engineering: clean architecture, standards-based data (FHIR R4), role-based access, and documented security design (HIPAA-informed).
+
+## 2. Goals and non-goals
+
+### Goals
+- G1. Deliver a working Flutter app (Android first, iOS-capable) talking to a Laravel API.
+- G2. Model clinical data using FHIR R4 resources.
+- G3. Document security and privacy design clearly enough for a reviewer to follow.
+- G4. Keep the repo understandable to a newcomer without the author present.
+- G5. Deliver a staff admin panel that controls the data and workflows the mobile app depends on.
+
+### Non-goals
+- No real patient data, ever. All data is synthetic.
+- No claim of regulatory compliance or certification. The project is *HIPAA-informed*, not "HIPAA compliant".
+- No separate clinician mobile app. Staff use the web admin panel only.
+- No payments, insurance, or telehealth video in v1.
+- No multi-clinic or multi-tenant support in v1.
+
+## 3. Users
+
+| Persona | Channel | Description | Main needs |
+|---|---|---|---|
+| Patient (primary) | Mobile app | Adult managing own care | Request and view appointments, medication schedule, health summary |
+| Receptionist | Admin panel | Front-desk staff | Register patients, handle appointment requests, reschedule and cancel |
+| Clinician (nurse or doctor) | Admin panel | Clinical staff | View patient records, manage medications, allergies, conditions, vitals |
+| Administrator | Admin panel | System owner | Manage staff accounts and roles, review audit logs, configure the system |
+
+## 4. Scope (MVP)
+
+### 4.1 Patient mobile app
+
+| ID | Feature | Priority |
+|---|---|---|
+| F1 | Register, log in, log out, session timeout | Must |
+| F2 | Patient profile (FHIR `Patient`) | Must |
+| F3 | Appointments: list, view, **request**, cancel (FHIR `Appointment`) | Must |
+| F4 | Medications: list and daily schedule (FHIR `MedicationRequest`) | Must |
+| F5 | Medication reminders (local notifications) | Should |
+| F6 | Health summary: allergies, conditions, vitals (FHIR `AllergyIntolerance`, `Condition`, `Observation`) | Should |
+| F7 | Biometric or PIN app lock | Should |
+| F9 | Export my data (JSON/PDF) | Could |
+
+### 4.2 Staff admin panel (Laravel Blade)
+
+| ID | Feature | Priority |
+|---|---|---|
+| A1 | Staff login with session timeout and role-based access (receptionist, clinician, administrator) | Must |
+| A2 | Dashboard: today's appointments, pending requests, counts | Should |
+| A3 | Patient management: register, search, view, edit, deactivate; link to the patient's mobile account | Must |
+| A4 | Appointment management: review requests, confirm (booked), reschedule, cancel, mark fulfilled or no-show; staff-created appointments appear in the app | Must |
+| A5 | Clinical records management: medications, allergies, conditions, vitals entered by clinicians and shown in the app | Must |
+| A6 | Staff account management: create, deactivate, assign roles (administrator only) | Must |
+| A7 | Audit log viewer: filter by user, patient, action, date (administrator only); includes **staff** actions | Must |
+| A8 | Mobile account control: reset app access, lock or unlock a patient account | Should |
+| A9 | Announcements or notices shown in the mobile app | Could |
+| A10 | Two-factor authentication for staff | Should |
+
+### 4.3 Shared
+
+| ID | Feature | Priority |
+|---|---|---|
+| F8 | Server-side audit log of record access by patients **and** staff | Must |
+
+Priority uses MoSCoW: Must, Should, Could. (F8 keeps its original ID to avoid renumbering; A7 is its viewer.)
+
+## 5. Key workflow: appointment lifecycle
+
+1. Patient requests an appointment in the app (preferred date, reason). FHIR status: `proposed`.
+2. Staff sees it under "Pending requests" in the admin panel (A4).
+3. Staff confirms a time (status `booked`), reschedules, or declines (status `cancelled` with a reason).
+4. The patient sees the updated status in the app.
+5. After the visit, staff marks it `fulfilled` or `noshow`.
+6. A patient may cancel their own request or booking from the app (status `cancelled`); staff see the change.
+
+Every state change is written to the audit log with the acting user.
+
+## 6. Non-functional requirements
+
+- **Security:** see [COMPLIANCE.md](COMPLIANCE.md). Encryption in transit (TLS 1.2+), encrypted storage on device for sensitive data, no PHI in logs. Staff access is role-based, with the minimum necessary permissions per role.
+- **Quality:** automated tests for API, admin panel authorization rules, and critical app flows; CI runs on every pull request.
+- **Accessibility:** support system font scaling, sufficient contrast, screen reader labels (app); semantic HTML and keyboard navigation (admin panel).
+- **Performance:** list screens load in under 2 seconds on a mid-range device with a typical connection (target, to be measured).
+- **Maintainability:** documented architecture, linted code, ADRs for decisions.
+
+## 7. Success criteria
+
+- MVP features F1 to F4, A1, A3 to A7 and F8 work end to end: a patient can request an appointment in the app and staff can confirm it in the admin panel, and the patient sees the result.
+- Docs allow a new developer to run the project locally in under 30 minutes.
+- A reviewer can trace each FHIR resource to the feature that uses it.
+- Role permissions are covered by automated tests (for example, a receptionist cannot edit clinical records).
+
+## 8. Open questions
+
+| # | Question | Status |
+|---|---|---|
+| Q1 | Final app name? | Open |
+| Q2 | Android only first, or test on iOS too? | Open |
+| Q3 | State management choice (Riverpod vs Bloc)? | Open, to be decided in an ADR in Phase 1 |
+| Q4 | Hosting for the demo API and admin panel (free tier, local only)? | Open |
+| Q5 | Which license for the repo (MIT recommended for portfolio)? | Open |
+| Q6 | How do staff offer appointment times: free-text confirmation (simple) or defined schedules and slots (FHIR `Schedule` and `Slot`)? | Open, default is the simple option for v1 |
+| Q7 | Role and permission package for the admin panel (Spatie Permission vs custom policies)? | Open, to be decided in an ADR in Phase 1 |
+| Q8 | Admin panel UI kit (plain Blade with Tailwind, or a ready-made admin template)? | Open |

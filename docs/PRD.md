@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
 
 **Project:** CareConnect (working title)
-**Status:** Draft v0.2
-**Last updated:** 2026-12-01
+**Status:** Draft v0.3
+**Last updated:** 2026-12-04
 **Owner:** Project author
 
 ## Changelog
@@ -11,6 +11,7 @@
 |---|---|---|
 | 0.1 | 2026-11-28 | Initial draft (patient mobile app only) |
 | 0.2 | 2026-12-01 | Added staff admin panel (Laravel Blade); appointment flow is now request, then staff confirmation; FHIR R4 confirmed |
+| 0.3 | 2026-12-04 | iOS-first decision (Q2 closed, G1 updated); license chosen (Q5 closed); UI design confirmed, see [design/README.md](design/README.md) |
 
 ## 1. Problem and vision
 
@@ -24,7 +25,7 @@ Because this is a portfolio and learning project, the second goal is to demonstr
 ## 2. Goals and non-goals
 
 ### Goals
-- G1. Deliver a working Flutter app (Android first, iOS-capable) talking to a Laravel API.
+- G1. Deliver a working Flutter app (iOS first; Android is possible later because Flutter is cross-platform) talking to a Laravel API.
 - G2. Model clinical data using FHIR R4 resources.
 - G3. Document security and privacy design clearly enough for a reviewer to follow.
 - G4. Keep the repo understandable to a newcomer without the author present.
@@ -115,10 +116,10 @@ Every state change is written to the audit log with the acting user.
 | # | Question | Status |
 |---|---|---|
 | Q1 | Final app name? | Open |
-| Q2 | Android only first, or test on iOS too? | Open |
+| Q2 | Android only first, or test on iOS too? | Closed: iOS first (see [ADR 0004](adr/0004-ios-first-and-design-direction.md)) |
 | Q3 | State management choice (Riverpod vs Bloc)? | Open, to be decided in an ADR in Phase 1 |
 | Q4 | Hosting for the demo API and admin panel (free tier, local only)? | Open |
-| Q5 | Which license for the repo (MIT recommended for portfolio)? | Open |
+| Q5 | Which license for the repo (MIT recommended for portfolio)? | Closed: MIT |
 | Q6 | How do staff offer appointment times: free-text confirmation (simple) or defined schedules and slots (FHIR `Schedule` and `Slot`)? | Open, default is the simple option for v1 |
 | Q7 | Role and permission package for the admin panel (Spatie Permission vs custom policies)? | Open, to be decided in an ADR in Phase 1 |
 | Q8 | Admin panel UI kit (plain Blade with Tailwind, or a ready-made admin template)? | Open |

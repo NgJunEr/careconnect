@@ -10,7 +10,7 @@ The project is a patient-facing healthcare app built as a portfolio and learning
 
 ## Decision
 
-- **Client:** Flutter (Dart), Android first.
+- **Client:** Flutter (Dart). Target platform is iOS first; see [ADR 0004](0004-ios-first-and-design-direction.md), which supersedes the original "Android first" wording.
 - **Backend:** Laravel REST API.
 - **Data model:** FHIR R4 resources exposed as JSON by the API.
 - **Compliance approach:** FHIR plus HIPAA-oriented design documentation, using synthetic data only.

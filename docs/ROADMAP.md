@@ -1,18 +1,19 @@
 # Roadmap
 
-**Status:** Draft v0.2
-**Last updated:** 2026-12-01
+**Status:** Draft v0.3
+**Last updated:** 2026-12-04
 
 Legend: ☐ not started, ◐ in progress, ☑ done
 
-## Phase 0: Planning (current)
+## Phase 0: Planning (done)
 - ☑ Define product, scope, and architecture drafts
 - ☑ Add staff admin panel to scope (ADR 0003); confirm FHIR R4 (ADR 0002)
-- ☐ Decide open questions in PRD (name, platforms, state management, license)
-- ☐ Create GitHub repo, add license, branch protection
+- ◐ Decide open questions in PRD (platform and license done; name, state management, hosting still open)
+- ☑ Create GitHub repo, add license, branch protection
+- ☑ UI/UX design generated in Google Stitch and confirmed (`docs/design/`, ADR 0004)
 
-## Phase 1: Foundations
-- ☐ Monorepo skeleton (`mobile/`, `api/`, `docs/`)
+## Phase 1: Foundations (current)
+- ◐ Monorepo skeleton: `docs/` and `api/` (Laravel 13) done; `mobile/` not yet created
 - ☐ CI: Flutter analyze/test, Laravel tests and lint
 - ☐ Laravel: patient API auth (register, login, refresh, logout), seeders with synthetic data
 - ☐ Laravel: staff auth (session guard), roles and permissions, admin layout (A1)

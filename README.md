@@ -2,7 +2,7 @@
 
 A healthcare system with two sides: a patient-facing mobile app built with **Flutter**, and a staff **admin panel** built with **Laravel Blade**. Both are served by one **Laravel** application, with a **FHIR R4**-aligned data model and **HIPAA-oriented** security design.
 
-> **Status:** Planning / Phase 0. No application code yet.
+> **Status:** Phase 1 (foundations). UI design is confirmed; the Laravel API and staff login are working. The Flutter app has not been started.
 > **Purpose:** Portfolio and learning project. It uses **synthetic data only**. It is **not** a medical device and must **never** be used with real patient information.
 
 ## Why this project exists
@@ -57,7 +57,51 @@ Example flow: a patient requests an appointment in the app, staff confirm it in 
 
 ## Getting started
 
-Not applicable yet. This section will be filled in at the end of Phase 1 (setup instructions for `mobile/` and `api/`).
+Currently you can run the Laravel application (staff admin panel). The Flutter app is not built yet.
+
+### Requirements
+
+- PHP 8.4.1 or newer (8.5 recommended) and [Composer](https://getcomposer.org/)
+- Git
+- Node.js LTS (needed later for the admin panel's front-end build)
+
+### Run the Laravel app locally
+
+```powershell
+git clone https://github.com/NgJunEr/careconnect.git
+cd careconnect/api
+composer install
+Copy-Item .env.example .env      # macOS/Linux: cp .env.example .env
+php artisan key:generate
+php artisan migrate              # creates a local SQLite database
+php artisan db:seed              # creates demo staff accounts
+php artisan serve
+```
+
+Open <http://127.0.0.1:8000/admin/login>.
+
+### Demo staff accounts (local development only)
+
+These accounts are fictional and exist only in your local database. Never reuse these credentials anywhere real.
+
+| Role | Email | Password |
+|---|---|---|
+| Receptionist | `Receptionist@mail.com` | `admin123` |
+| Clinician | `Clinician@mail.com` | `admin123` |
+| Administrator | `Administrator@mail.com` | `admin123` |
+
+### Run the tests
+
+```powershell
+cd api
+php artisan test
+```
+
+The same tests and a dependency audit run on every pull request through GitHub Actions.
+
+### Design
+
+The confirmed UI/UX design is in [docs/design](docs/design/README.md).
 
 ## Disclaimer
 

@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
 
 **Project:** CareConnect (working title)
-**Status:** Draft v0.3
-**Last updated:** 2026-12-04
+**Status:** Draft v0.4
+**Last updated:** 2026-12-07
 **Owner:** Project author
 
 ## Changelog
@@ -12,6 +12,7 @@
 | 0.1 | 2026-11-28 | Initial draft (patient mobile app only) |
 | 0.2 | 2026-12-01 | Added staff admin panel (Laravel Blade); appointment flow is now request, then staff confirmation; FHIR R4 confirmed |
 | 0.3 | 2026-12-04 | iOS-first decision (Q2 closed, G1 updated); license chosen (Q5 closed); UI design confirmed, see [design/README.md](design/README.md) |
+| 0.4 | 2026-12-07 | State management chosen (Q3 closed, see [ADR 0005](adr/0005-state-management.md)); F1 (sign in) working end to end |
 
 ## 1. Problem and vision
 
@@ -51,31 +52,31 @@ Because this is a portfolio and learning project, the second goal is to demonstr
 
 ### 4.1 Patient mobile app
 
-| ID | Feature | Priority |
-|---|---|---|
-| F1 | Register, log in, log out, session timeout | Must |
-| F2 | Patient profile (FHIR `Patient`) | Must |
-| F3 | Appointments: list, view, **request**, cancel (FHIR `Appointment`) | Must |
-| F4 | Medications: list and daily schedule (FHIR `MedicationRequest`) | Must |
-| F5 | Medication reminders (local notifications) | Should |
-| F6 | Health summary: allergies, conditions, vitals (FHIR `AllergyIntolerance`, `Condition`, `Observation`) | Should |
-| F7 | Biometric or PIN app lock | Should |
-| F9 | Export my data (JSON/PDF) | Could |
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| F1 | Register, log in, log out, session timeout | Must | Log in working (API + app); register, logout UI, session timeout pending |
+| F2 | Patient profile (FHIR `Patient`) | Must | API endpoint working (`GET /api/v1/Patient/me`); app screen pending |
+| F3 | Appointments: list, view, **request**, cancel (FHIR `Appointment`) | Must | Not started |
+| F4 | Medications: list and daily schedule (FHIR `MedicationRequest`) | Should | Not started |
+| F5 | Medication reminders (local notifications) | Should | Not started |
+| F6 | Health summary: allergies, conditions, vitals (FHIR `AllergyIntolerance`, `Condition`, `Observation`) | Should | Not started |
+| F7 | Biometric or PIN app lock | Should | Not started |
+| F9 | Export my data (JSON/PDF) | Could | Not started |
 
 ### 4.2 Staff admin panel (Laravel Blade)
 
-| ID | Feature | Priority |
-|---|---|---|
-| A1 | Staff login with session timeout and role-based access (receptionist, clinician, administrator) | Must |
-| A2 | Dashboard: today's appointments, pending requests, counts | Should |
-| A3 | Patient management: register, search, view, edit, deactivate; link to the patient's mobile account | Must |
-| A4 | Appointment management: review requests, confirm (booked), reschedule, cancel, mark fulfilled or no-show; staff-created appointments appear in the app | Must |
-| A5 | Clinical records management: medications, allergies, conditions, vitals entered by clinicians and shown in the app | Must |
-| A6 | Staff account management: create, deactivate, assign roles (administrator only) | Must |
-| A7 | Audit log viewer: filter by user, patient, action, date (administrator only); includes **staff** actions | Must |
-| A8 | Mobile account control: reset app access, lock or unlock a patient account | Should |
-| A9 | Announcements or notices shown in the mobile app | Could |
-| A10 | Two-factor authentication for staff | Should |
+| ID | Feature | Priority | Status |
+|---|---|---|---|
+| A1 | Staff login with session timeout and role-based access (receptionist, clinician, administrator) | Must | Login and roles working; 2FA (A10) pending |
+| A2 | Dashboard: today's appointments, pending requests, counts | Should | Not started |
+| A3 | Patient management: register, search, view, edit, deactivate; link to the patient's mobile account | Must | Not started |
+| A4 | Appointment management: review requests, confirm (booked), reschedule, cancel, mark fulfilled or no-show; staff-created appointments appear in the app | Must | Not started |
+| A5 | Clinical records management: medications, allergies, conditions, vitals entered by clinicians and shown in the app | Must | Not started |
+| A6 | Staff account management: create, deactivate, assign roles (administrator only) | Must | Not started |
+| A7 | Audit log viewer: filter by user, patient, action, date (administrator only); includes **staff** actions | Must | Not started |
+| A8 | Mobile account control: reset app access, lock or unlock a patient account | Should | Not started |
+| A9 | Announcements or notices shown in the mobile app | Could | Not started |
+| A10 | Two-factor authentication for staff | Should | Not started |
 
 ### 4.3 Shared
 
@@ -117,7 +118,7 @@ Every state change is written to the audit log with the acting user.
 |---|---|---|
 | Q1 | Final app name? | Open |
 | Q2 | Android only first, or test on iOS too? | Closed: iOS first (see [ADR 0004](adr/0004-ios-first-and-design-direction.md)) |
-| Q3 | State management choice (Riverpod vs Bloc)? | Open, to be decided in an ADR in Phase 1 |
+| Q3 | State management choice (Riverpod vs Bloc)? | Closed: Riverpod (see [ADR 0005](adr/0005-state-management.md)) |
 | Q4 | Hosting for the demo API and admin panel (free tier, local only)? | Open |
 | Q5 | Which license for the repo (MIT recommended for portfolio)? | Closed: MIT |
 | Q6 | How do staff offer appointment times: free-text confirmation (simple) or defined schedules and slots (FHIR `Schedule` and `Slot`)? | Open, default is the simple option for v1 |

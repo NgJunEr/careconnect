@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Fhir\AppointmentResource;
 use App\Models\Appointment;
+use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,12 +22,21 @@ class AppointmentController extends Controller
         return Appointment::query()->where('patient_id', $request->user('patient')->id);
     }
 
+    private function audit(Request $request, string $action, ?int $id = null, string $outcome = 'success'): void
+    {
+        $patient = $request->user('patient');
+
+        AuditLog::record($patient, $action, 'Appointment', $id, $patient->id, $outcome);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $appointments = $this->own($request)
             ->with('practitioner')
             ->orderByRaw('COALESCE(start_at, requested_start) ASC')
             ->get();
+
+        $this->audit($request, 'read');
 
         return response()->json([
             'resourceType' => 'Bundle',
@@ -61,6 +71,8 @@ class AppointmentController extends Controller
             'reason' => $data['reason'],
         ]);
 
+        $this->audit($request, 'create', $appointment->id);
+
         return (new AppointmentResource($appointment->load('practitioner')))
             ->response()
             ->setStatusCode(201);
@@ -69,9 +81,11 @@ class AppointmentController extends Controller
     public function show(Request $request, int $appointment): AppointmentResource
     {
         // Someone else's appointment looks exactly like one that does not exist.
-        return new AppointmentResource(
-            $this->own($request)->with('practitioner')->findOrFail($appointment)
-        );
+        $model = $this->own($request)->with('practitioner')->findOrFail($appointment);
+
+        $this->audit($request, 'read', $model->id);
+
+        return new AppointmentResource($model);
     }
 
     /** DELETE = the patient cancels their own appointment. */
@@ -83,6 +97,8 @@ class AppointmentController extends Controller
             || ($model->status === AppointmentStatus::Booked && $model->start_at?->isPast());
 
         if ($closed) {
+            $this->audit($request, 'update', $model->id, 'denied');
+
             return response()->json(['message' => 'This appointment can no longer be cancelled.'], 409);
         }
 
@@ -90,6 +106,8 @@ class AppointmentController extends Controller
             'status' => AppointmentStatus::Cancelled,
             'cancellation_reason' => 'Cancelled by patient',
         ]);
+
+        $this->audit($request, 'update', $model->id);
 
         return new AppointmentResource($model);
     }

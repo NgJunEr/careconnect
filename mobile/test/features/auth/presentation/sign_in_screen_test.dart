@@ -1,7 +1,6 @@
 import 'package:careconnect/features/auth/data/api_auth_repository.dart';
 import 'package:careconnect/features/auth/domain/auth_repository.dart';
 import 'package:careconnect/features/auth/presentation/sign_in_screen.dart';
-import 'package:careconnect/features/home/presentation/home_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +12,9 @@ class _FakeAuthRepository implements AuthRepository {
   final bool fail;
 
   @override
+  Future<void> signOut() async {}
+
+  @override
   Future<void> signIn({required String email, required String password}) async {
     if (fail) throw const AuthException('Invalid email or password. Please try again.');
   }
@@ -22,7 +24,7 @@ Widget _app(AuthRepository repo) {
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (context, state) => const SignInScreen()),
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(path: '/home', builder: (context, state) => const Text('You are signed in')),
     ],
   );
 

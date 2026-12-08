@@ -10,6 +10,9 @@ class _FakeAuthRepository implements AuthRepository {
   final bool fail;
 
   @override
+  Future<void> signOut() async {}
+
+  @override
   Future<void> signIn({required String email, required String password}) async {
     if (fail) throw const AuthException('Invalid email or password. Please try again.');
   }

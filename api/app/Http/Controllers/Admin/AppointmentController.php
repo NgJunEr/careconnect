@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\AuditLog;
 use App\Models\Staff;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ class AppointmentController extends Controller
     public function index(): View
     {
         $query = fn () => Appointment::query()->with(['patient', 'practitioner']);
+
+        $this->audit('read');
 
         return view('admin.appointments.index', [
             'sections' => [
@@ -42,6 +45,8 @@ class AppointmentController extends Controller
 
     public function show(Appointment $appointment): View
     {
+        $this->audit('read', $appointment);
+
         return view('admin.appointments.show', [
             'appointment' => $appointment->load(['patient', 'practitioner']),
             'clinicians' => Staff::query()
@@ -55,7 +60,7 @@ class AppointmentController extends Controller
     /** Confirms a request, or reschedules a booking. */
     public function confirm(Request $request, Appointment $appointment): RedirectResponse
     {
-        abort_unless($appointment->status->isOpen(), 409, 'This appointment is already closed.');
+        $this->ensure($appointment->status->isOpen(), $appointment, 'This appointment is already closed.');
 
         $timezone = config('app.clinic_timezone');
 
@@ -85,7 +90,7 @@ class AppointmentController extends Controller
     /** Declines a request, or cancels a booking. A reason is always required. */
     public function cancel(Request $request, Appointment $appointment): RedirectResponse
     {
-        abort_unless($appointment->status->isOpen(), 409, 'This appointment is already closed.');
+        $this->ensure($appointment->status->isOpen(), $appointment, 'This appointment is already closed.');
 
         $data = $request->validate([
             'cancellation_reason' => ['required', 'string', 'max:500'],
@@ -111,9 +116,9 @@ class AppointmentController extends Controller
 
     private function close(Appointment $appointment, AppointmentStatus $status, string $message): RedirectResponse
     {
-        abort_unless(
+        $this->ensure(
             $appointment->status === AppointmentStatus::Booked && $appointment->start_at?->isPast(),
-            409,
+            $appointment,
             'Only a booked appointment whose time has passed can be closed.'
         );
 
@@ -122,8 +127,32 @@ class AppointmentController extends Controller
         return $this->done($appointment, $message);
     }
 
+    /** Records a refused change, then stops with 409. */
+    private function ensure(bool $allowed, Appointment $appointment, string $message): void
+    {
+        if (! $allowed) {
+            $this->audit('update', $appointment, 'denied');
+
+            abort(409, $message);
+        }
+    }
+
+    private function audit(string $action, ?Appointment $appointment = null, string $outcome = 'success'): void
+    {
+        AuditLog::record(
+            auth('staff')->user(),
+            $action,
+            'Appointment',
+            $appointment?->id,
+            $appointment?->patient_id,
+            $outcome,
+        );
+    }
+
     private function done(Appointment $appointment, string $message): RedirectResponse
     {
+        $this->audit('update', $appointment);
+
         return redirect()
             ->route('admin.appointments.show', $appointment)
             ->with('status', $message);

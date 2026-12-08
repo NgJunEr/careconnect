@@ -35,8 +35,12 @@ Route::middleware('auth:staff')->group(function () {
         ->controller(PatientController::class)
         ->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
             Route::post('search', 'search')->name('search');
+            Route::get('create', 'create')->name('create');
             Route::get('{patient}', 'show')->whereNumber('patient')->name('show');
+            Route::get('{patient}/edit', 'edit')->whereNumber('patient')->name('edit');
+            Route::put('{patient}', 'update')->whereNumber('patient')->name('update');
         });
 
     // Placeholder pages: they exist so the access rules can be tested now.

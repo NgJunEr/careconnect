@@ -10,4 +10,6 @@
     <p>Phone: {{ $patient->phone ?? '-' }}</p>
     <p>Date of birth: {{ $patient->date_of_birth->format('d M Y') }}</p>
     <p>Mobile account: {{ $patient->is_active ? 'Active' : 'Locked' }}</p>
+
+    <p><a href="{{ route('admin.patients.edit', $patient) }}">Edit details</a></p>
 @endsection

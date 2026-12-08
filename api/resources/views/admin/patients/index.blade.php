@@ -5,6 +5,8 @@
 @section('content')
     <h1>Patients</h1>
 
+    <p><a href="{{ route('admin.patients.create') }}">Register patient</a></p>
+
     <form method="POST" action="{{ route('admin.patients.search') }}">
         @csrf
         <label>Search by name or email

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AppointmentController;
+use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,6 @@ Route::middleware('auth:staff')->group(function () {
 
     Route::middleware('role:administrator')->group(function () {
         Route::get('staff', fn () => 'Staff accounts (placeholder)');
-        Route::get('audit', fn () => 'Audit log (placeholder)');
+        Route::get('audit', [AuditController::class, 'index'])->name('admin.audit.index');
     });
 });

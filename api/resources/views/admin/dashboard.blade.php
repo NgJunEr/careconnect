@@ -8,6 +8,9 @@
     <h1>Dashboard</h1>
     <p>Signed in as {{ auth('staff')->user()->name }} ({{ auth('staff')->user()->role->value }})</p>
     <p><a href="{{ route('admin.appointments.index') }}">Appointments</a></p>
+    @if (auth('staff')->user()->hasRole(\App\Enums\Role::Administrator))
+        <p><a href="{{ route('admin.audit.index') }}">Audit log</a></p>
+    @endif
     <form method="POST" action="/admin/logout">
         @csrf
         <button type="submit">Sign out</button>

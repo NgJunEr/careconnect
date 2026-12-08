@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,19 @@ Route::middleware('guest:staff')->group(function () {
 Route::middleware('auth:staff')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::post('logout', [AuthController::class, 'logout'])->name('admin.logout');
+
+    Route::middleware('role:receptionist,clinician,administrator')
+        ->prefix('appointments')
+        ->name('admin.appointments.')
+        ->controller(AppointmentController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{appointment}', 'show')->name('show');
+            Route::post('{appointment}/confirm', 'confirm')->name('confirm');
+            Route::post('{appointment}/cancel', 'cancel')->name('cancel');
+            Route::post('{appointment}/fulfilled', 'fulfilled')->name('fulfilled');
+            Route::post('{appointment}/noshow', 'noshow')->name('noshow');
+        });
 
     // Placeholder pages: they exist so the access rules can be tested now.
     // Real controllers replace these as each feature is built.

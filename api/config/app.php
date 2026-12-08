@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Staff read and type times in this zone; the database stays in UTC.
+    'clinic_timezone' => env('CLINIC_TIMEZONE', 'Asia/Kuala_Lumpur'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

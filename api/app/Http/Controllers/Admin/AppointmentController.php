@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\AppointmentStatus;
+use App\Enums\Role;
+use App\Http\Controllers\Controller;
+use App\Models\Appointment;
+use App\Models\Staff;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AppointmentController extends Controller
+{
+    public function index(): View
+    {
+        $query = fn () => Appointment::query()->with(['patient', 'practitioner']);
+
+        return view('admin.appointments.index', [
+            'sections' => [
+                'Pending requests' => $query()
+                    ->where('status', AppointmentStatus::Proposed->value)
+                    ->orderBy('requested_start')
+                    ->get(),
+                'Upcoming' => $query()
+                    ->where('status', AppointmentStatus::Booked->value)
+                    ->where('start_at', '>', now())
+                    ->orderBy('start_at')
+                    ->get(),
+                // Booked visits whose time has passed still need an outcome.
+                'Awaiting outcome' => $query()
+                    ->where('status', AppointmentStatus::Booked->value)
+                    ->where('start_at', '<=', now())
+                    ->orderBy('start_at')
+                    ->get(),
+            ],
+        ]);
+    }
+
+    public function show(Appointment $appointment): View
+    {
+        return view('admin.appointments.show', [
+            'appointment' => $appointment->load(['patient', 'practitioner']),
+            'clinicians' => Staff::query()
+                ->where('role', Role::Clinician->value)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
+
+    /** Confirms a request, or reschedules a booking. */
+    public function confirm(Request $request, Appointment $appointment): RedirectResponse
+    {
+        abort_unless($appointment->status->isOpen(), 409, 'This appointment is already closed.');
+
+        $timezone = config('app.clinic_timezone');
+
+        $data = $request->validate([
+            // Typed in clinic time, so "after now" is compared in clinic time too.
+            'start_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:'.now($timezone)->format('Y-m-d\TH:i')],
+            'practitioner_id' => [
+                'required',
+                'integer',
+                Rule::exists('staff', 'id')->where(
+                    fn ($query) => $query->where('role', Role::Clinician->value)->where('is_active', true)
+                ),
+            ],
+        ]);
+
+        $appointment->update([
+            'status' => AppointmentStatus::Booked,
+            'start_at' => Carbon::createFromFormat('Y-m-d\TH:i', $data['start_at'], $timezone)
+                ->startOfMinute()
+                ->utc(),
+            'practitioner_id' => $data['practitioner_id'],
+        ]);
+
+        return $this->done($appointment, 'Appointment booked.');
+    }
+
+    /** Declines a request, or cancels a booking. A reason is always required. */
+    public function cancel(Request $request, Appointment $appointment): RedirectResponse
+    {
+        abort_unless($appointment->status->isOpen(), 409, 'This appointment is already closed.');
+
+        $data = $request->validate([
+            'cancellation_reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $appointment->update([
+            'status' => AppointmentStatus::Cancelled,
+            'cancellation_reason' => $data['cancellation_reason'],
+        ]);
+
+        return $this->done($appointment, 'Appointment cancelled.');
+    }
+
+    public function fulfilled(Appointment $appointment): RedirectResponse
+    {
+        return $this->close($appointment, AppointmentStatus::Fulfilled, 'Marked as fulfilled.');
+    }
+
+    public function noshow(Appointment $appointment): RedirectResponse
+    {
+        return $this->close($appointment, AppointmentStatus::NoShow, 'Marked as no-show.');
+    }
+
+    private function close(Appointment $appointment, AppointmentStatus $status, string $message): RedirectResponse
+    {
+        abort_unless(
+            $appointment->status === AppointmentStatus::Booked && $appointment->start_at?->isPast(),
+            409,
+            'Only a booked appointment whose time has passed can be closed.'
+        );
+
+        $appointment->update(['status' => $status]);
+
+        return $this->done($appointment, $message);
+    }
+
+    private function done(Appointment $appointment, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.appointments.show', $appointment)
+            ->with('status', $message);
+    }
+}

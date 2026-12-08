@@ -2,7 +2,7 @@
 
 A healthcare system with two sides: a patient-facing mobile app built with **Flutter**, and a staff **admin panel** built with **Laravel Blade**. Both are served by one **Laravel** application, with a **FHIR R4**-aligned data model and **HIPAA-oriented** security design.
 
-> **Status:** Phase 1 (foundations). UI design is confirmed; the Laravel API and staff login are working. The Flutter app has not been started.
+> **Status:** Phase 1. Sign-in and appointments work end to end (Flutter app, Laravel API and staff admin panel).
 > **Purpose:** Portfolio and learning project. It uses **synthetic data only**. It is **not** a medical device and must **never** be used with real patient information.
 
 ## Why this project exists
@@ -57,7 +57,7 @@ Example flow: a patient requests an appointment in the app, staff confirm it in 
 
 ## Getting started
 
-Currently you can run the Laravel application (staff admin panel). The Flutter app is not built yet.
+You can run the Laravel app (API and staff admin panel) and the Flutter patient app.
 
 ### Requirements
 
@@ -90,11 +90,23 @@ These accounts are fictional and exist only in your local database. Never reuse 
 | Clinician | `Clinician@mail.com` | `admin123` |
 | Administrator | `Administrator@mail.com` | `admin123` |
 
+### Run the Flutter app
+
+```powershell
+cd mobile
+flutter pub get
+flutter run -d chrome
+```
+
 ### Run the tests
 
 ```powershell
 cd api
 php artisan test
+
+cd ../mobile
+flutter analyze
+flutter test
 ```
 
 The same tests and a dependency audit run on every pull request through GitHub Actions.

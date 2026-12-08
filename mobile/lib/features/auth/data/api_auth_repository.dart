@@ -37,6 +37,17 @@ class ApiAuthRepository implements AuthRepository {
       );
     }
   }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _dio.post<void>('/auth/logout');
+    } on DioException {
+      // Offline or already expired: still remove the token from this device.
+    } finally {
+      await _storage.delete();
+    }
+  }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

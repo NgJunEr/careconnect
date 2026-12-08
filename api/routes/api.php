@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\PatientController;
+use App\Http\Controllers\Api\V1\PractitionerController;
 use Illuminate\Support\Facades\Route;
 
 // All routes here are served under /api/v1 (see bootstrap/app.php).
@@ -14,4 +16,11 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:patient')->group(function () {
     Route::get('Patient/me', [PatientController::class, 'me']);
+
+    Route::get('Practitioner', [PractitionerController::class, 'index']);
+
+    Route::get('Appointment', [AppointmentController::class, 'index']);
+    Route::post('Appointment', [AppointmentController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('Appointment/{appointment}', [AppointmentController::class, 'show'])->whereNumber('appointment');
+    Route::delete('Appointment/{appointment}', [AppointmentController::class, 'destroy'])->whereNumber('appointment');
 });

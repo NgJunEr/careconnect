@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\MedicationRequestController;
 use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PractitionerController;
 use Illuminate\Support\Facades\Route;
@@ -23,4 +24,6 @@ Route::middleware('auth:patient')->group(function () {
     Route::post('Appointment', [AppointmentController::class, 'store'])->middleware('throttle:10,1');
     Route::get('Appointment/{appointment}', [AppointmentController::class, 'show'])->whereNumber('appointment');
     Route::delete('Appointment/{appointment}', [AppointmentController::class, 'destroy'])->whereNumber('appointment');
+
+    Route::get('MedicationRequest', [MedicationRequestController::class, 'index']);
 });

@@ -13,6 +13,10 @@
 
     <p><a href="{{ route('admin.patients.edit', $patient) }}">Edit details</a></p>
 
+    @if (auth('staff')->user()->hasRole(\App\Enums\Role::Clinician))
+        <p><a href="{{ route('admin.medications.index', $patient) }}">Medications</a></p>
+    @endif
+
     @if (auth('staff')->user()->hasRole(\App\Enums\Role::Receptionist, \App\Enums\Role::Administrator))
         <form method="POST" action="{{ $patient->is_active ? route('admin.patients.lock', $patient) : route('admin.patients.unlock', $patient) }}">
             @csrf

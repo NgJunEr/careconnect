@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MedicationController;
 use App\Http\Controllers\Admin\PatientController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +48,17 @@ Route::middleware('auth:staff')->group(function () {
                 Route::post('{patient}/lock', 'lock')->whereNumber('patient')->name('lock');
                 Route::post('{patient}/unlock', 'unlock')->whereNumber('patient')->name('unlock');
             });
+        });
+
+    // Clinical records: clinicians only (see the role matrix).
+    Route::middleware('role:clinician')
+        ->prefix('patients/{patient}/medications')
+        ->name('admin.medications.')
+        ->controller(MedicationController::class)
+        ->group(function () {
+            Route::get('/', 'index')->whereNumber('patient')->name('index');
+            Route::post('/', 'store')->whereNumber('patient')->name('store');
+            Route::post('{medication}/stop', 'stop')->whereNumber(['patient', 'medication'])->name('stop');
         });
 
     // Placeholder pages: they exist so the access rules can be tested now.

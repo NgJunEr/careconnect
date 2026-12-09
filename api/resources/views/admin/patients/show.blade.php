@@ -15,6 +15,7 @@
 
     @if (auth('staff')->user()->hasRole(\App\Enums\Role::Clinician))
         <p><a href="{{ route('admin.medications.index', $patient) }}">Medications</a></p>
+        <p><a href="{{ route('admin.health.index', $patient) }}">Health records</a></p>
     @endif
 
     @if (auth('staff')->user()->hasRole(\App\Enums\Role::Receptionist, \App\Enums\Role::Administrator))

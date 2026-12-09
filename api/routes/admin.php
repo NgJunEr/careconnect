@@ -6,7 +6,9 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MedicationController;
 use App\Http\Controllers\Admin\PatientController;
+use App\Http\Controllers\Admin\HealthRecordController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::middleware('guest:staff')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('admin.login');
@@ -61,13 +63,26 @@ Route::middleware('auth:staff')->group(function () {
             Route::post('{medication}/stop', 'stop')->whereNumber(['patient', 'medication'])->name('stop');
         });
 
+    Route::middleware('role:clinician')
+        ->prefix('patients/{patient}/health')
+        ->name('admin.health.')
+        ->controller(HealthRecordController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('allergies', 'storeAllergy')->name('allergies.store');
+            Route::post('allergies/{allergy}/inactivate', 'inactivateAllergy')->name('allergies.inactivate');
+            Route::post('conditions', 'storeCondition')->name('conditions.store');
+            Route::post('conditions/{condition}/resolve', 'resolveCondition')->name('conditions.resolve');
+            Route::post('vitals', 'storeVital')->name('vitals.store');
+        });
+
     // Placeholder pages: they exist so the access rules can be tested now.
     // Real controllers replace these as each feature is built.
     Route::middleware('role:clinician')
-        ->get('clinical-records', fn () => 'Clinical records (placeholder)');
+        ->get('clinical-records', fn() => 'Clinical records (placeholder)');
 
     Route::middleware('role:administrator')->group(function () {
-        Route::get('staff', fn () => 'Staff accounts (placeholder)');
+        Route::get('staff', fn() => 'Staff accounts (placeholder)');
         Route::get('audit', [AuditController::class, 'index'])->name('admin.audit.index');
     });
 });

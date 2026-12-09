@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PatientController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest:staff')->group(function () {
@@ -28,11 +29,28 @@ Route::middleware('auth:staff')->group(function () {
             Route::post('{appointment}/noshow', 'noshow')->name('noshow');
         });
 
+    Route::middleware('role:receptionist,clinician,administrator')
+        ->prefix('patients')
+        ->name('admin.patients.')
+        ->controller(PatientController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('search', 'search')->name('search');
+            Route::get('create', 'create')->name('create');
+            Route::get('{patient}', 'show')->whereNumber('patient')->name('show');
+            Route::get('{patient}/edit', 'edit')->whereNumber('patient')->name('edit');
+            Route::put('{patient}', 'update')->whereNumber('patient')->name('update');
+
+            // Clinicians may not lock accounts (see the role matrix).
+            Route::middleware('role:receptionist,administrator')->group(function () {
+                Route::post('{patient}/lock', 'lock')->whereNumber('patient')->name('lock');
+                Route::post('{patient}/unlock', 'unlock')->whereNumber('patient')->name('unlock');
+            });
+        });
+
     // Placeholder pages: they exist so the access rules can be tested now.
     // Real controllers replace these as each feature is built.
-    Route::middleware('role:receptionist,clinician,administrator')
-        ->get('patients', fn () => 'Patients (placeholder)');
-
     Route::middleware('role:clinician')
         ->get('clinical-records', fn () => 'Clinical records (placeholder)');
 

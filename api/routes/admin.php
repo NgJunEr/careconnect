@@ -41,6 +41,12 @@ Route::middleware('auth:staff')->group(function () {
             Route::get('{patient}', 'show')->whereNumber('patient')->name('show');
             Route::get('{patient}/edit', 'edit')->whereNumber('patient')->name('edit');
             Route::put('{patient}', 'update')->whereNumber('patient')->name('update');
+
+            // Clinicians may not lock accounts (see the role matrix).
+            Route::middleware('role:receptionist,administrator')->group(function () {
+                Route::post('{patient}/lock', 'lock')->whereNumber('patient')->name('lock');
+                Route::post('{patient}/unlock', 'unlock')->whereNumber('patient')->name('unlock');
+            });
         });
 
     // Placeholder pages: they exist so the access rules can be tested now.

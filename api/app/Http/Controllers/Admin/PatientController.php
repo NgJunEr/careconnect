@@ -48,9 +48,7 @@ class PatientController extends Controller
 
         $this->audit('create', $patient);
 
-        return redirect()
-            ->route('admin.patients.show', $patient)
-            ->with('status', 'Patient registered.');
+        return $this->done($patient, 'Patient registered.');
     }
 
     public function edit(Patient $patient): View
@@ -67,9 +65,27 @@ class PatientController extends Controller
 
         $this->audit('update', $patient);
 
-        return redirect()
-            ->route('admin.patients.show', $patient)
-            ->with('status', 'Patient updated.');
+        return $this->done($patient, 'Patient updated.');
+    }
+
+    /** Locks the mobile account and signs the patient out everywhere. */
+    public function lock(Patient $patient): RedirectResponse
+    {
+        $patient->update(['is_active' => false]);
+        $patient->tokens()->delete();
+
+        $this->audit('update', $patient);
+
+        return $this->done($patient, 'Mobile account locked.');
+    }
+
+    public function unlock(Patient $patient): RedirectResponse
+    {
+        $patient->update(['is_active' => true]);
+
+        $this->audit('update', $patient);
+
+        return $this->done($patient, 'Mobile account unlocked.');
     }
 
     private function rules(?Patient $patient = null): array
@@ -102,5 +118,12 @@ class PatientController extends Controller
     private function audit(string $action, Patient $patient): void
     {
         AuditLog::record(auth('staff')->user(), $action, 'Patient', $patient->id, $patient->id);
+    }
+
+    private function done(Patient $patient, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.patients.show', $patient)
+            ->with('status', $message);
     }
 }

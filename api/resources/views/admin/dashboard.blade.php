@@ -10,6 +10,7 @@
     <p><a href="{{ route('admin.appointments.index') }}">Appointments</a></p>
     <p><a href="{{ route('admin.patients.index') }}">Patients</a></p>
     @if (auth('staff')->user()->hasRole(\App\Enums\Role::Administrator))
+        <p><a href="{{ route('admin.staff.index') }}">Staff accounts</a></p>
         <p><a href="{{ route('admin.audit.index') }}">Audit log</a></p>
     @endif
     <form method="POST" action="/admin/logout">

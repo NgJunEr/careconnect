@@ -3,18 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
-import '../../auth/data/api_auth_repository.dart';
 import '../domain/appointment.dart';
 import 'appointment_format.dart';
 import 'appointment_providers.dart';
 
 class AppointmentsScreen extends ConsumerWidget {
   const AppointmentsScreen({super.key});
-
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    await ref.read(authRepositoryProvider).signOut();
-    if (context.mounted) context.go('/sign-in');
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,9 +19,9 @@ class AppointmentsScreen extends ConsumerWidget {
         title: const Text('Appointments'),
         actions: [
           IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => _signOut(context, ref),
+            tooltip: 'Profile',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.go('/home/profile'),
           ),
         ],
       ),

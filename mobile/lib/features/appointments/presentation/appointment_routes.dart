@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../profile/presentation/profile_screen.dart';
 import 'appointment_detail_screen.dart';
 import 'appointments_screen.dart';
 import 'request_appointment_screen.dart';
@@ -16,6 +17,10 @@ final appointmentRoutes = GoRoute(
     GoRoute(
       path: 'appointments/:id',
       builder: (context, state) => AppointmentDetailScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: 'profile',
+      builder: (context, state) => const ProfileScreen(),
     ),
   ],
 );

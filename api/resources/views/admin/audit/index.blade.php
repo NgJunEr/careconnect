@@ -26,7 +26,7 @@
         <label>Action
             <select name="action">
                 <option value="">Any</option>
-                @foreach (['read', 'create', 'update'] as $action)
+                @foreach (['read', 'create', 'update', 'login', 'logout'] as $action)
                     <option value="{{ $action }}" @selected(($filters['action'] ?? '') === $action)>{{ $action }}</option>
                 @endforeach
             </select>

@@ -32,7 +32,8 @@ class StaffController extends Controller
             'password' => ['required', 'string', 'min:12'],
         ]);
 
-        $staff = Staff::create($data + ['is_active' => true]);
+        // The password is temporary: the new person must choose their own at first sign-in.
+        $staff = Staff::create($data + ['is_active' => true, 'must_change_password' => true]);
 
         $this->audit('create', $staff);
 

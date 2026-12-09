@@ -21,7 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn() => route('admin.login'));
         $middleware->redirectUsersTo('/admin');
-        $middleware->alias(['role' => \App\Http\Middleware\EnsureStaffRole::class]);
+        $middleware->alias([
+            'role' => \App\Http\Middleware\EnsureStaffRole::class,
+            'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

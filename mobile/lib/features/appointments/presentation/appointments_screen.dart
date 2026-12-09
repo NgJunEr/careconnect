@@ -19,6 +19,11 @@ class AppointmentsScreen extends ConsumerWidget {
         title: const Text('Appointments'),
         actions: [
           IconButton(
+            tooltip: 'Medications',
+            icon: const Icon(Icons.medication_outlined),
+            onPressed: () => context.go('/home/medications'),
+          ),
+          IconButton(
             tooltip: 'Profile',
             icon: const Icon(Icons.person_outline),
             onPressed: () => context.go('/home/profile'),
@@ -52,16 +57,30 @@ class AppointmentsScreen extends ConsumerWidget {
           final now = DateTime.now();
           final upcoming = all.where((a) => a.isUpcoming(now)).toList();
           // Newest first for history.
-          final past = all.where((a) => !a.isUpcoming(now)).toList().reversed.toList();
+          final past = all
+              .where((a) => !a.isUpcoming(now))
+              .toList()
+              .reversed
+              .toList();
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(appointmentsProvider.future),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               // Bottom space keeps the last card clear of the button.
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                96,
+              ),
               children: [
-                ..._section(context, 'Upcoming', upcoming, 'No upcoming appointments.'),
+                ..._section(
+                  context,
+                  'Upcoming',
+                  upcoming,
+                  'No upcoming appointments.',
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 ..._section(context, 'Past', past, 'No past appointments.'),
               ],

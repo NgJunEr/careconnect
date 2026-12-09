@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../health_summary/presentation/health_summary_screen.dart';
 import '../../medications/presentation/medications_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
 import 'appointment_detail_screen.dart';
@@ -22,6 +23,10 @@ final appointmentRoutes = GoRoute(
     GoRoute(
       path: 'medications',
       builder: (context, state) => const MedicationsScreen(),
+    ),
+    GoRoute(
+      path: 'health',
+      builder: (context, state) => const HealthSummaryScreen(),
     ),
     GoRoute(
       path: 'profile',

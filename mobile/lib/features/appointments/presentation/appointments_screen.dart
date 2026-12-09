@@ -19,6 +19,11 @@ class AppointmentsScreen extends ConsumerWidget {
         title: const Text('Appointments'),
         actions: [
           IconButton(
+            tooltip: 'Health summary',
+            icon: const Icon(Icons.favorite_outline),
+            onPressed: () => context.go('/home/health'),
+          ),
+          IconButton(
             tooltip: 'Medications',
             icon: const Icon(Icons.medication_outlined),
             onPressed: () => context.go('/home/medications'),

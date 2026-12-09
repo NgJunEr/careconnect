@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClinicalRecordController;
 use App\Http\Controllers\Api\V1\MedicationRequestController;
 use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PractitionerController;
@@ -26,4 +27,8 @@ Route::middleware('auth:patient')->group(function () {
     Route::delete('Appointment/{appointment}', [AppointmentController::class, 'destroy'])->whereNumber('appointment');
 
     Route::get('MedicationRequest', [MedicationRequestController::class, 'index']);
+
+    Route::get('AllergyIntolerance', [ClinicalRecordController::class, 'allergies']);
+    Route::get('Condition', [ClinicalRecordController::class, 'conditions']);
+    Route::get('Observation', [ClinicalRecordController::class, 'observations']);
 });

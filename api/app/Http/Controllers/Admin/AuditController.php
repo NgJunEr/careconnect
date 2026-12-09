@@ -17,7 +17,7 @@ class AuditController extends Controller
             'actor_type' => ['nullable', Rule::in(['patient', 'staff'])],
             'actor_id' => ['nullable', 'integer'],
             'patient_id' => ['nullable', 'integer'],
-            'action' => ['nullable', Rule::in(['read', 'create', 'update'])],
+            'action' => ['nullable', Rule::in(['read', 'create', 'update', 'login', 'logout'])],
             'date' => ['nullable', 'date_format:Y-m-d'],
         ]);
 

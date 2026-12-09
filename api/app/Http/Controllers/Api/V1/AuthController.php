@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Patient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ class AuthController extends Controller
 
         $patient = Patient::create($data);
 
+        AuditLog::record($patient, 'create', 'Patient', $patient->id, $patient->id);
+
         return response()->json([
             'token' => $patient->createToken('mobile')->plainTextToken,
         ], 201);
@@ -39,8 +42,15 @@ class AuthController extends Controller
 
         // One generic answer for unknown email, wrong password and locked account.
         if (! $patient || ! $patient->is_active || ! Hash::check($credentials['password'], $patient->password)) {
+            // Only real accounts are recorded: an unknown email has no one to record it against.
+            if ($patient) {
+                AuditLog::record($patient, 'login', 'Session', null, $patient->id, 'denied');
+            }
+
             return response()->json(['message' => 'These details do not match an active account.'], 401);
         }
+
+        AuditLog::record($patient, 'login', 'Session', null, $patient->id);
 
         return response()->json([
             'token' => $patient->createToken('mobile')->plainTextToken,
@@ -49,7 +59,11 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
-        $request->user('patient')->currentAccessToken()->delete();
+        $patient = $request->user('patient');
+
+        AuditLog::record($patient, 'logout', 'Session', null, $patient->id);
+
+        $patient->currentAccessToken()->delete();
 
         return response()->noContent();
     }

@@ -30,4 +30,5 @@ Route::middleware('auth:patient')->group(function () {
 
     Route::get('AllergyIntolerance', [ClinicalRecordController::class, 'allergies']);
     Route::get('Condition', [ClinicalRecordController::class, 'conditions']);
+    Route::get('Observation', [ClinicalRecordController::class, 'observations']);
 });

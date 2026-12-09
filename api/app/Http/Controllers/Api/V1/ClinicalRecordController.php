@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Fhir\AllergyIntoleranceResource;
 use App\Http\Resources\Fhir\ConditionResource;
+use App\Http\Resources\Fhir\ObservationResource;
 use App\Models\Allergy;
 use App\Models\AuditLog;
 use App\Models\Condition;
+use App\Models\Observation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,14 +25,24 @@ class ClinicalRecordController extends Controller
         return $this->bundle($request, Condition::class, ConditionResource::class, 'Condition');
     }
 
-    /** A patient only ever sees their own records. */
-    private function bundle(Request $request, string $model, string $resource, string $type): JsonResponse
+    public function observations(Request $request): JsonResponse
     {
+        return $this->bundle($request, Observation::class, ObservationResource::class, 'Observation', 'effective_at');
+    }
+
+    /** A patient only ever sees their own records, newest first. */
+    private function bundle(
+        Request $request,
+        string $model,
+        string $resource,
+        string $type,
+        string $newestBy = 'id',
+    ): JsonResponse {
         $patient = $request->user('patient');
 
         $records = $model::query()
             ->where('patient_id', $patient->id)
-            ->orderByDesc('id')
+            ->orderByDesc($newestBy)
             ->get();
 
         AuditLog::record($patient, 'read', $type, null, $patient->id);

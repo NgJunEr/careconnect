@@ -172,7 +172,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: AppSpacing.md),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => context.go('/register'),
+                        child: const Text('Create an account'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     Center(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

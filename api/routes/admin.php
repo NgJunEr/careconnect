@@ -42,6 +42,15 @@ Route::middleware('auth:staff')->group(function () {
             });
 
         Route::middleware('role:receptionist,clinician,administrator')
+            ->prefix('patients/{patient}/appointments')
+            ->name('admin.appointments.')
+            ->controller(AppointmentController::class)
+            ->group(function () {
+                Route::get('create', 'create')->whereNumber('patient')->name('create');
+                Route::post('/', 'store')->whereNumber('patient')->name('store');
+            });
+
+        Route::middleware('role:receptionist,clinician,administrator')
             ->prefix('patients')
             ->name('admin.patients.')
             ->controller(PatientController::class)
@@ -88,7 +97,7 @@ Route::middleware('auth:staff')->group(function () {
         // Placeholder pages: they exist so the access rules can be tested now.
         // Real controllers replace these as each feature is built.
         Route::middleware('role:clinician')
-            ->get('clinical-records', fn () => 'Clinical records (placeholder)');
+            ->get('clinical-records', fn() => 'Clinical records (placeholder)');
 
         Route::middleware('role:administrator')->group(function () {
             Route::prefix('staff')

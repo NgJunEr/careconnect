@@ -1,7 +1,7 @@
 # Roadmap
 
-**Status:** Draft v0.4
-**Last updated:** 2026-12-07
+**Status:** Draft v0.5
+**Last updated:** 2026-12-10
 
 Legend: ☐ not started, ◐ in progress, ☑ done
 
@@ -12,32 +12,34 @@ Legend: ☐ not started, ◐ in progress, ☑ done
 - ☑ Create GitHub repo, add license, branch protection
 - ☑ UI/UX design generated in Google Stitch and confirmed (`docs/design/`, ADR 0004)
 
-## Phase 1: Foundations (current)
-- ◐ Monorepo skeleton: `docs/`, `api/` (Laravel 13) and `mobile/` (Flutter) all created
-- ◐ CI: Laravel tests and dependency audit run on every pull request; Flutter `analyze`/`test` not yet added to CI
-- ◐ Laravel: patient API auth — register, login, logout done (Sanctum); refresh/rotation not yet designed; seeder covers staff only, no patient seeder yet
-- ◐ Laravel: staff auth (session guard) and roles and permissions done (A1 login); admin layout matching the confirmed design not yet built
-- ☑ Flutter: app shell, Modern-Noble theme, routing (go_router), secure token storage, sign-in screen (F1) calling the real API
-- ◐ ADRs: state management done (0005); Laravel auth package (Sanctum, in use but not yet written up as its own ADR), role and permission package, admin UI approach still open
+## Phase 1: Foundations (done, with a few loose ends)
+- ☑ Monorepo skeleton: `docs/`, `api/` (Laravel 13) and `mobile/` (Flutter)
+- ☑ CI: Laravel tests and dependency audit (`test`), Flutter analyze and test (`mobile`) on every pull request
+- ◐ Laravel: patient API auth — register, login, logout done (Sanctum) and recorded in the audit log; token refresh and rotation not yet designed
+- ☑ Laravel: staff auth (session guard), roles and permissions, forced password change for new staff
+- ◐ Laravel: admin layout matching the confirmed design not yet built (the panel uses a plain layout)
+- ☑ Flutter: app shell, Modern-Noble theme, routing (go_router), secure token storage, sign-in and register screens calling the real API
+- ◐ ADRs: state management done (0005); Laravel auth package (Sanctum, in use but not yet written up as its own ADR), role and permission approach (custom middleware, in use, not yet written up), admin UI approach still open
 - ☑ Getting-started section in README
 
 ## Phase 2: Core features (MVP)
-- ◐ Patient profile (F2): API endpoint done (`GET /api/v1/Patient/me`, FHIR `Patient`); app screen not started
-- ☐ Appointments: list, request, cancel in the app (F3)
-- ☐ Admin: patient management (A3)
-- ☐ Admin: appointment management, confirm and reschedule (A4)
-- ☐ Admin: clinical records entry (A5)
-- ☐ Medications list and daily schedule in the app (F4)
-- ☐ Admin: staff accounts and roles (A6)
-- ☐ Audit log across API and admin, plus viewer (F8, A7)
-- ☑ Ownership and role permission tests (patient vs staff, each role) — covered for login and role access; extend as each new feature is added
+- ☑ Patient profile (F2): API and app screen
+- ☑ Appointments (F3): list, request, cancel in the app
+- ☑ Admin: patient management (A3): list, search, view, register, edit
+- ☑ Admin: appointment management (A4): confirm, reschedule, cancel, fulfil, no-show, and staff-booked appointments
+- ☑ Admin: clinical records entry (A5): medications, allergies, conditions, vitals (clinicians only)
+- ☑ Medications list and daily schedule in the app (F4)
+- ☑ Admin: staff accounts and roles (A6)
+- ☑ Audit log across API and admin (F8), plus viewer (A7), including sign-in and sign-out events
+- ☑ Ownership and role permission tests (patient vs staff, each role)
 - ☐ STRIDE threat model (including admin panel)
 
 ## Phase 3: Enhancements
 - ☐ Medication reminders (F5)
-- ☐ Health summary (F6)
+- ☑ Health summary (F6): allergies, conditions and latest vitals in the app (built early)
 - ☐ App lock with biometrics or PIN (F7)
-- ☐ Admin: dashboard (A2), mobile account control (A8), staff 2FA (A10)
+- ☐ Admin: dashboard (A2), staff 2FA (A10)
+- ◐ Admin: mobile account control (A8): lock and unlock done; resetting a patient's app password not built
 - ☐ Accessibility pass (app and admin panel)
 - ☐ Consider mapping the audit log to FHIR `AuditEvent`
 

@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\AuditLog;
+use App\Models\Patient;
 use App\Models\Staff;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,12 +50,48 @@ class AppointmentController extends Controller
 
         return view('admin.appointments.show', [
             'appointment' => $appointment->load(['patient', 'practitioner']),
-            'clinicians' => Staff::query()
-                ->where('role', Role::Clinician->value)
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get(),
+            'clinicians' => $this->clinicians(),
         ]);
+    }
+
+    /** The form for booking an appointment for a patient who did not request one. */
+    public function create(Patient $patient): View
+    {
+        return view('admin.appointments.create', [
+            'patient' => $patient,
+            'clinicians' => $this->clinicians(),
+        ]);
+    }
+
+    /** Staff-booked: goes straight to "booked" and shows in the patient's app. */
+    public function store(Request $request, Patient $patient): RedirectResponse
+    {
+        $timezone = config('app.clinic_timezone');
+
+        $data = $request->validate([
+            'start_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:'.now($timezone)->format('Y-m-d\TH:i')],
+            'practitioner_id' => ['required', 'integer', $this->clinicianRule()],
+            'reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $start = Carbon::createFromFormat('Y-m-d\TH:i', $data['start_at'], $timezone)
+            ->startOfMinute()
+            ->utc();
+
+        $appointment = Appointment::create([
+            'patient_id' => $patient->id,
+            'practitioner_id' => $data['practitioner_id'],
+            'status' => AppointmentStatus::Booked,
+            'requested_start' => $start,
+            'start_at' => $start,
+            'reason' => $data['reason'],
+        ]);
+
+        $this->audit('create', $appointment);
+
+        return redirect()
+            ->route('admin.appointments.show', $appointment)
+            ->with('status', 'Appointment booked.');
     }
 
     /** Confirms a request, or reschedules a booking. */
@@ -67,13 +104,7 @@ class AppointmentController extends Controller
         $data = $request->validate([
             // Typed in clinic time, so "after now" is compared in clinic time too.
             'start_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:'.now($timezone)->format('Y-m-d\TH:i')],
-            'practitioner_id' => [
-                'required',
-                'integer',
-                Rule::exists('staff', 'id')->where(
-                    fn ($query) => $query->where('role', Role::Clinician->value)->where('is_active', true)
-                ),
-            ],
+            'practitioner_id' => ['required', 'integer', $this->clinicianRule()],
         ]);
 
         $appointment->update([
@@ -125,6 +156,23 @@ class AppointmentController extends Controller
         $appointment->update(['status' => $status]);
 
         return $this->done($appointment, $message);
+    }
+
+    /** Active clinicians: the only people an appointment can be booked with. */
+    private function clinicians()
+    {
+        return Staff::query()
+            ->where('role', Role::Clinician->value)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+    }
+
+    private function clinicianRule()
+    {
+        return Rule::exists('staff', 'id')->where(
+            fn ($query) => $query->where('role', Role::Clinician->value)->where('is_active', true)
+        );
     }
 
     /** Records a refused change, then stops with 409. */

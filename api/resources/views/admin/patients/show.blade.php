@@ -12,6 +12,7 @@
     <p>Mobile account: {{ $patient->is_active ? 'Active' : 'Locked' }}</p>
 
     <p><a href="{{ route('admin.patients.edit', $patient) }}">Edit details</a></p>
+    <p><a href="{{ route('admin.appointments.create', $patient) }}">Book appointment</a></p>
 
     @if (auth('staff')->user()->hasRole(\App\Enums\Role::Clinician))
         <p><a href="{{ route('admin.medications.index', $patient) }}">Medications</a></p>

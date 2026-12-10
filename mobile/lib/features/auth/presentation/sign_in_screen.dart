@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/session/session_expired.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../domain/auth_repository.dart';
 import 'sign_in_controller.dart';
@@ -61,6 +62,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final errorMessage = error == null
         ? null
         : (error is AuthException ? error.message : 'Something went wrong. Please try again.');
+
+    // A sign-in error wins; otherwise explain why the patient is back here.
+    final sessionEnded = ref.watch(sessionExpiredProvider);
+    final bannerMessage =
+        errorMessage ?? (sessionEnded ? 'Your session ended. Please sign in again.' : null);
 
     return Scaffold(
       body: SafeArea(
@@ -124,7 +130,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.md),
-                              if (errorMessage != null) ...[
+                              if (bannerMessage != null) ...[
                                 Semantics(
                                   liveRegion: true,
                                   container: true,
@@ -145,7 +151,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                         const SizedBox(width: AppSpacing.sm),
                                         Expanded(
                                           child: Text(
-                                            errorMessage,
+                                            bannerMessage,
                                             style: text.bodyMedium?.copyWith(
                                               color: scheme.onErrorContainer,
                                             ),

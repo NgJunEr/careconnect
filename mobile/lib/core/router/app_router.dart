@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../features/appointments/presentation/appointment_routes.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
+import '../session/session_expired.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/sign-in',
     routes: [
       GoRoute(
@@ -20,4 +21,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       appointmentRoutes,
     ],
   );
+
+  // When the server ends the session, wherever the patient is, go back to sign-in.
+  ref.listen(sessionExpiredProvider, (previous, expired) {
+    if (expired) router.go('/sign-in');
+  });
+
+  return router;
 });

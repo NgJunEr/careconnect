@@ -2,7 +2,7 @@
 
 A healthcare system with two sides: a patient-facing mobile app built with **Flutter**, and a staff **admin panel** built with **Laravel Blade**. Both are served by one **Laravel** application, with a **FHIR R4**-aligned data model and **HIPAA-oriented** security design.
 
-> **Status:** Phase 1. Sign-in and appointments work end to end (Flutter app, Laravel API and staff admin panel).
+> **Status:** Phase 2 (MVP) is built: patients register, sign in, request and cancel appointments, see their medications and health summary in the Flutter app, and staff manage everything in the admin panel.
 > **Purpose:** Portfolio and learning project. It uses **synthetic data only**. It is **not** a medical device and must **never** be used with real patient information.
 
 ## Why this project exists
@@ -74,7 +74,7 @@ composer install
 Copy-Item .env.example .env      # macOS/Linux: cp .env.example .env
 php artisan key:generate
 php artisan migrate              # creates a local SQLite database
-php artisan db:seed              # creates demo staff accounts
+php artisan db:seed              # creates demo staff accounts and one demo patient
 php artisan serve
 ```
 
@@ -89,6 +89,8 @@ These accounts are fictional and exist only in your local database. Never reuse 
 | Receptionist | `Receptionist@mail.com` | `admin123` |
 | Clinician | `Clinician@mail.com` | `admin123` |
 | Administrator | `Administrator@mail.com` | `admin123` |
+
+`php artisan db:seed` also creates one demo patient for the Flutter app: `maya.lin@careconnect.clinic` / `correct-horse-battery` (fictional, local only).
 
 ### Run the Flutter app
 

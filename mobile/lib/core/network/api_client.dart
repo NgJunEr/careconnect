@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../session/session_expired.dart';
 import '../storage/token_storage.dart';
 
 /// Override at build time: flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
@@ -21,8 +22,9 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
-  // Adds the token to every request. There is deliberately no logging
-  // interceptor: request and response bodies can contain patient data.
+  // Adds the token to every request, and ends the session when the server
+  // stops accepting it. There is deliberately no logging interceptor:
+  // request and response bodies can contain patient data.
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
@@ -31,6 +33,16 @@ final dioProvider = Provider<Dio>((ref) {
           options.headers['Authorization'] = 'Bearer $token';
         }
         handler.next(options);
+      },
+      onError: (error, handler) async {
+        // Sign-in and register answer 401 for a wrong password, which is not an ended session.
+        final isAuthCall = error.requestOptions.path.startsWith('/auth/');
+
+        if (error.response?.statusCode == 401 && !isAuthCall) {
+          await storage.delete();
+          ref.read(sessionExpiredProvider.notifier).expire();
+        }
+        handler.next(error);
       },
     ),
   );

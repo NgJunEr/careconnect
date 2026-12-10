@@ -55,7 +55,7 @@ Because this is a portfolio and learning project, the second goal is to demonstr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| F1 | Register, log in, log out, session timeout | Must | Register, sign in and sign out working (app and API); session timeout pending |
+| F1 | Register, sign in, sign out and session timeout working (app and API) |
 | F2 | Patient profile (FHIR `Patient`) | Must | Done (API and app screen) |
 | F3 | Appointments: list, view, **request**, cancel (FHIR `Appointment`) | Must | Done |
 | F4 | Medications: list and daily schedule (FHIR `MedicationRequest`) | Should | Done (marking a dose as taken is not built) |
@@ -68,7 +68,7 @@ Because this is a portfolio and learning project, the second goal is to demonstr
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| A1 | Staff login with session timeout and role-based access (receptionist, clinician, administrator) | Must | Login, roles and forced first-password change working; session timeout and 2FA (A10) pending |
+| A1 | Login, roles, forced first-password change and idle session timeout (15 minutes) working; 2FA (A10) pending |
 | A2 | Dashboard: today's appointments, pending requests, counts | Should | Not started (a basic home page with links exists) |
 | A3 | Patient management: register, search, view, edit, deactivate; link to the patient's mobile account | Must | Done (deactivating is locking the mobile account, see A8) |
 | A4 | Appointment management: review requests, confirm (booked), reschedule, cancel, mark fulfilled or no-show; staff-created appointments appear in the app | Must | Done |
@@ -109,7 +109,7 @@ Every state change is written to the audit log with the acting user.
 
 ## 7. Success criteria
 
-- MVP features F1 to F4, A1, A3 to A7 and F8 work end to end: a patient can request an appointment in the app and staff can confirm it in the admin panel, and the patient sees the result. **Met**, apart from session timeout (F1, A1).
+- MVP features F1 to F4, A1, A3 to A7 and F8 work end to end: a patient can request an appointment in the app and staff can confirm it in the admin panel, and the patient sees the result. **Met.**
 - Docs allow a new developer to run the project locally in under 30 minutes.
 - A reviewer can trace each FHIR resource to the feature that uses it.
 - Role permissions are covered by automated tests (for example, a receptionist cannot edit clinical records). **Met.**

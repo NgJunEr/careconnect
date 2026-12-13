@@ -18,6 +18,13 @@ class _CareConnectAppState extends ConsumerState<CareConnectApp> with WidgetsBin
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+
+    // Once, at launch: if the app opened on a signed-in screen, it starts locked.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final location = ref.read(appRouterProvider).routeInformationProvider.value.uri.path;
+      ref.read(appLockControllerProvider.notifier).restore(location);
+    });
   }
 
   @override

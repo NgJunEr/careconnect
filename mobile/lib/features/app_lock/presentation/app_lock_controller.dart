@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/session/session_expired.dart';
+import '../../../core/storage/token_storage.dart';
 import '../../auth/data/api_auth_repository.dart';
 import '../data/secure_pin_storage.dart';
 import '../domain/app_lock.dart';
@@ -39,6 +40,21 @@ class AppLockController extends Notifier<LockState> {
     _owner = email;
     await _lock.forgetUnlessOwnedBy(email);
     state = LockState(hasPin: await _lock.hasPin());
+  }
+
+  /// Call once when the app opens. If it opens straight onto a signed-in screen
+  /// (a restored web page, later a notification) and a PIN exists, start locked.
+  Future<void> restore(String location) async {
+    if (location.startsWith('/sign-in') || location.startsWith('/register')) return;
+
+    final signedIn = await ref.read(tokenStorageProvider).read() != null;
+    final owner = await _lock.owner();
+    if (!signedIn || owner == null) return;
+    // The session may have ended while we were reading storage.
+    if (ref.read(sessionExpiredProvider)) return;
+
+    _owner = owner;
+    state = const LockState(hasPin: true, locked: true);
   }
 
   Future<void> enable(String pin) async {

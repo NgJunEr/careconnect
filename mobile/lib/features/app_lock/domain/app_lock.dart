@@ -18,6 +18,9 @@ class AppLock {
 
   Future<bool> hasPin() async => await _load() != null;
 
+  /// The patient (email) the PIN belongs to, or null when there is no PIN.
+  Future<String?> owner() async => (await _load())?['owner'] as String?;
+
   Future<void> setPin(String pin, {required String owner}) async {
     if (!RegExp('^[0-9]{$pinLength}\$').hasMatch(pin)) {
       throw ArgumentError('The PIN must be $pinLength digits.');

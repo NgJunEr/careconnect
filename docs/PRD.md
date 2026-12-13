@@ -61,7 +61,7 @@ Because this is a portfolio and learning project, the second goal is to demonstr
 | F4 | Medications: list and daily schedule (FHIR `MedicationRequest`) | Should | Done (marking a dose as taken is not built) |
 | F5 | Medication reminders (local notifications) | Should | Not started |
 | F6 | Health summary: allergies, conditions, vitals (FHIR `AllergyIntolerance`, `Condition`, `Observation`) | Should | Done |
-| F7 | Biometric or PIN app lock | Should | Not started |
+| F7 | Biometric or PIN app lock | Should | PIN done (6 digits, locks after 1 minute in the background and on launch, 5 wrong tries sign out); biometrics not built |
 | F9 | Export my data (JSON/PDF) | Could | Not started |
 
 ### 4.2 Staff admin panel (Laravel Blade)

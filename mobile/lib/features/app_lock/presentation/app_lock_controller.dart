@@ -54,6 +54,12 @@ class AppLockController extends Notifier<LockState> {
     state = const LockState();
   }
 
+  /// Signed out on purpose: the PIN belongs to this sign-in only.
+  Future<void> forget() async {
+    await _lock.clear();
+    deactivate();
+  }
+
   /// Switches the lock off without deleting the PIN (session ended or signed out).
   void deactivate() {
     _backgroundedAt = null;
@@ -89,7 +95,7 @@ class AppLockController extends Notifier<LockState> {
     return result;
   }
 
-  /// Signs out and forgets the PIN: it belongs to this sign-in only.
+  /// Used by the lock screen: signs out, forgets the PIN and shows the sign-in screen.
   Future<void> signOut() async {
     await ref.read(authRepositoryProvider).signOut();
     await _lock.clear();

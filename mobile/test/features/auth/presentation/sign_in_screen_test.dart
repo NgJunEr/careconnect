@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:careconnect/features/app_lock/data/secure_pin_storage.dart';
+import '../../../helpers/memory_pin_storage.dart';
 
 class _FakeAuthRepository implements AuthRepository {
   _FakeAuthRepository({this.fail = false});
@@ -29,7 +31,10 @@ Widget _app(AuthRepository repo) {
   );
 
   return ProviderScope(
-    overrides: [authRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      authRepositoryProvider.overrideWithValue(repo),
+      pinStorageProvider.overrideWithValue(MemoryPinStorage()),
+    ],
     child: MaterialApp.router(routerConfig: router),
   );
 }

@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../app_lock/presentation/app_lock_controller.dart';
+import '../../app_lock/presentation/set_pin_dialog.dart';
 import '../../auth/data/api_auth_repository.dart';
 import '../data/api_profile_repository.dart';
 import '../domain/patient_profile.dart';
@@ -18,13 +20,34 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    await ref.read(authRepositoryProvider).signOut();
+    // Read before awaiting: the screen may be gone by the time the calls finish.
+    final auth = ref.read(authRepositoryProvider);
+    final lock = ref.read(appLockControllerProvider.notifier);
+
+    await auth.signOut();
+    await lock.forget();
     if (context.mounted) context.go('/sign-in');
+  }
+
+  Future<void> _toggleLock(BuildContext context, WidgetRef ref, bool on) async {
+    final lock = ref.read(appLockControllerProvider.notifier);
+
+    if (!on) {
+      await lock.disable();
+      return;
+    }
+
+    final pin = await showDialog<String>(
+      context: context,
+      builder: (_) => const SetPinDialog(),
+    );
+    if (pin != null) await lock.enable(pin);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final lockOn = ref.watch(appLockControllerProvider.select((s) => s.hasPin));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -57,6 +80,19 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
+          Card(
+            child: SwitchListTile(
+              key: const Key('app-lock-switch'),
+              secondary: const Icon(Icons.lock_outline),
+              title: const Text('App lock'),
+              subtitle: const Text(
+                'Ask for a PIN when you come back after a minute away.',
+              ),
+              value: lockOn,
+              onChanged: (on) => _toggleLock(context, ref, on),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           // Outside the data state so a patient can always sign out.
           OutlinedButton.icon(
             onPressed: () => _signOut(context, ref),

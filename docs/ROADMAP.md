@@ -37,7 +37,7 @@ Legend: ☐ not started, ◐ in progress, ☑ done
 ## Phase 3: Enhancements
 - ☐ Medication reminders (F5)
 - ☑ Health summary (F6): allergies, conditions and latest vitals in the app (built early)
-- ☐ App lock with biometrics or PIN (F7)
+- ◐ App lock (F7): 6-digit PIN done; biometrics not built (needs a real device)
 - ☐ Admin: dashboard (A2), staff 2FA (A10)
 - ◐ Admin: mobile account control (A8): lock and unlock done; resetting a patient's app password not built
 - ☐ Accessibility pass (app and admin panel)

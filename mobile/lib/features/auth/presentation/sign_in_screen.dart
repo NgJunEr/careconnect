@@ -7,6 +7,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../domain/auth_repository.dart';
 import 'sign_in_controller.dart';
 
+import '../../app_lock/presentation/app_lock_controller.dart';
+
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
@@ -41,13 +43,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final ok = await ref
-        .read(signInControllerProvider.notifier)
-        .signIn(_email.text.trim(), _password.text);
+    final email = _email.text.trim();
+    final ok = await ref.read(signInControllerProvider.notifier).signIn(email, _password.text);
+    if (!ok || !mounted) return;
 
-    if (ok && mounted) {
-      context.go('/home');
-    }
+    // Load this patient's app lock before any patient data is shown.
+    await ref.read(appLockControllerProvider.notifier).start(email);
+    if (mounted) context.go('/home');
   }
 
   @override

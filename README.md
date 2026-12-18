@@ -111,7 +111,7 @@ flutter analyze
 flutter test
 ```
 
-The same tests and a dependency audit run on every pull request through GitHub Actions.
+The same tests run on every pull request through GitHub Actions. A separate dependency audit runs on every pull request and every Monday, so newly published advisories show up even when no code changes.
 
 ### Design
 

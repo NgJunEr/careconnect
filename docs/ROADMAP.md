@@ -14,7 +14,7 @@ Legend: ☐ not started, ◐ in progress, ☑ done
 
 ## Phase 1: Foundations (done, with a few loose ends)
 - ☑ Monorepo skeleton: `docs/`, `api/` (Laravel 13) and `mobile/` (Flutter)
-- ☑ CI: Laravel tests and dependency audit (`test`), Flutter analyze and test (`mobile`) on every pull request
+- ☑ CI: Laravel tests (`test`), Flutter analyze and test (`mobile`) on every pull request; dependency audit as its own check (`audit`), also run weekly, and not required to merge
 - ◐ Laravel: patient API auth — register, login, logout done (Sanctum) and recorded in the audit log; token refresh and rotation not yet designed
 - ☑ Laravel: staff auth (session guard), roles and permissions, forced password change for new staff
 - ◐ Laravel: admin layout matching the confirmed design not yet built (the panel uses a plain layout)

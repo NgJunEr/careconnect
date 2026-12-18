@@ -33,9 +33,6 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Security audit of dependencies
-        run: composer audit
-
       - name: Run tests
         run: php artisan test
 

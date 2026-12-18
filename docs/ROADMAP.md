@@ -28,7 +28,7 @@ Legend: ☐ not started, ◐ in progress, ☑ done
 - ☑ Admin: patient management (A3): list, search, view, register, edit
 - ☑ Admin: appointment management (A4): confirm, reschedule, cancel, fulfil, no-show, and staff-booked appointments
 - ☑ Admin: clinical records entry (A5): medications, allergies, conditions, vitals (clinicians only)
-- ☑ Medications list and daily schedule in the app (F4)
+- ☑ Medications list and daily schedule in the app (F4), with marking doses as taken and a clinician dose history
 - ☑ Admin: staff accounts and roles (A6)
 - ☑ Audit log across API and admin (F8), plus viewer (A7), including sign-in and sign-out events
 - ☑ Ownership and role permission tests (patient vs staff, each role)

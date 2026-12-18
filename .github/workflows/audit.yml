@@ -30,4 +30,4 @@ jobs:
 
       # Reads composer.lock only, so nothing needs installing.
       - name: Security audit of dependencies
-        run: composer audit
+        run: composer audit --locked

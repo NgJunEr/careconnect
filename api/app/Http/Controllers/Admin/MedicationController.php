@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Medication;
 use App\Models\Patient;
+use App\Models\DoseLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,12 +23,41 @@ class MedicationController extends Controller
             ->orderBy('name')
             ->get();
 
+        $timezone = config('app.clinic_timezone');
+        $today = now($timezone)->startOfDay();
+        $windowStart = $today->copy()->subDays(6);
+
+        $recent = DoseLog::query()
+            ->where('patient_id', $patient->id)
+            ->where('scheduled_date', '>=', $windowStart->toDateString())
+            ->with('medication')
+            ->orderByDesc('scheduled_date')
+            ->orderByDesc('scheduled_time')
+            ->get();
+
+        // "5 of 14": doses taken against doses scheduled, from the later of
+        // the start date and the first day of the window, up to today.
+        $adherence = [];
+        foreach ($medications as $medication) {
+            $from = $medication->start_date->copy()->setTimezone($timezone)->startOfDay()->max($windowStart);
+            $days = $from->greaterThan($today) ? 0 : $from->diffInDays($today) + 1;
+
+            $adherence[$medication->id] = [
+                'taken' => $recent->where('medication_id', $medication->id)->count(),
+                'scheduled' => $medication->status === MedicationStatus::Active
+                    ? $days * count($medication->dose_times)
+                    : null,
+            ];
+        }
+
         $this->audit('read', $patient);
 
         return view('admin.medications.index', [
             'patient' => $patient,
             'medications' => $medications,
-            'today' => now(config('app.clinic_timezone'))->format('Y-m-d'),
+            'recent' => $recent,
+            'adherence' => $adherence,
+            'today' => $today->format('Y-m-d'),
         ]);
     }
 

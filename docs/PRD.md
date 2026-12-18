@@ -58,7 +58,7 @@ Because this is a portfolio and learning project, the second goal is to demonstr
 | F1 | Register, sign in, sign out and session timeout working (app and API) |
 | F2 | Patient profile (FHIR `Patient`) | Must | Done (API and app screen) |
 | F3 | Appointments: list, view, **request**, cancel (FHIR `Appointment`) | Must | Done |
-| F4 | Medications: list and daily schedule (FHIR `MedicationRequest`) | Should | Done (marking a dose as taken is not built) |
+| F4 | Medications: list and daily schedule (FHIR `MedicationRequest`); patients mark doses as taken (FHIR `MedicationAdministration`), clinicians see the last 7 days | Should | Done |
 | F5 | Medication reminders (local notifications) | Should | Not started |
 | F6 | Health summary: allergies, conditions, vitals (FHIR `AllergyIntolerance`, `Condition`, `Observation`) | Should | Done |
 | F7 | Biometric or PIN app lock | Should | PIN done (6 digits, locks after 1 minute in the background and on launch, 5 wrong tries sign out); biometrics not built |

@@ -9,7 +9,7 @@
 
     <table>
         <thead>
-            <tr><th>Medication</th><th>Directions</th><th>Times</th><th>Start</th><th>Prescriber</th><th>Status</th></tr>
+            <tr><th>Medication</th><th>Directions</th><th>Times</th><th>Start</th><th>Prescriber</th><th>Taken, last 7 days</th><th>Status</th></tr>
         </thead>
         <tbody>
             @forelse ($medications as $medication)
@@ -19,6 +19,13 @@
                     <td>{{ implode(', ', $medication->dose_times) }}</td>
                     <td>{{ $medication->start_date->format('d M Y') }}</td>
                     <td>{{ $medication->prescriber?->name ?? '-' }}</td>
+                    <td>
+                        @if ($adherence[$medication->id]['scheduled'] !== null)
+                            {{ $adherence[$medication->id]['taken'] }} of {{ $adherence[$medication->id]['scheduled'] }}
+                        @else
+                            {{ $adherence[$medication->id]['taken'] }}
+                        @endif
+                    </td>
                     <td>
                         {{ ucfirst($medication->status->value) }}
                         @if ($medication->status === \App\Enums\MedicationStatus::Active)
@@ -30,7 +37,26 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6">No medications recorded.</td></tr>
+                <tr><td colspan="7">No medications recorded.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <h2>Recent doses</h2>
+    <p>Doses the patient marked as taken in the app, last 7 days.</p>
+    <table>
+        <thead>
+            <tr><th>Day</th><th>Scheduled</th><th>Medication</th></tr>
+        </thead>
+        <tbody>
+            @forelse ($recent as $dose)
+                <tr>
+                    <td>{{ \Illuminate\Support\Carbon::parse($dose->scheduled_date)->format('d M Y') }}</td>
+                    <td>{{ $dose->scheduled_time }}</td>
+                    <td>{{ $dose->medication->name }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="3">No doses marked yet.</td></tr>
             @endforelse
         </tbody>
     </table>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ClinicalRecordController;
 use App\Http\Controllers\Api\V1\MedicationRequestController;
 use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PractitionerController;
+use App\Http\Controllers\Api\V1\MedicationAdministrationController;
 use Illuminate\Support\Facades\Route;
 
 // All routes here are served under /api/v1 (see bootstrap/app.php).
@@ -27,6 +28,10 @@ Route::middleware('auth:patient')->group(function () {
     Route::delete('Appointment/{appointment}', [AppointmentController::class, 'destroy'])->whereNumber('appointment');
 
     Route::get('MedicationRequest', [MedicationRequestController::class, 'index']);
+
+    Route::get('MedicationAdministration', [MedicationAdministrationController::class, 'index']);
+    Route::post('MedicationAdministration', [MedicationAdministrationController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('MedicationAdministration/{dose}', [MedicationAdministrationController::class, 'destroy'])->whereNumber('dose');
 
     Route::get('AllergyIntolerance', [ClinicalRecordController::class, 'allergies']);
     Route::get('Condition', [ClinicalRecordController::class, 'conditions']);
